@@ -82,6 +82,10 @@ export default function Materials() {
 
   return (
     <Layout title="Materials & AI Course Generation">
+      <div className="page-head">
+        <h1 className="page-title">Materials &amp; AI course generation</h1>
+        <p className="page-sub">Upload source material, then let the platform draft a structured course from it.</p>
+      </div>
       <div className="card mb">
         <div className="card-pad">
           <div className="row" style={{ marginBottom: 8 }}>
@@ -147,7 +151,7 @@ export default function Materials() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <span className="badge badge-blue mono">STEP {stage + 1}/{GEN_STAGES.length}</span>
+            <span className="badge badge-blue tabular">Step {stage + 1} of {GEN_STAGES.length}</span>
             <span className="muted small">typically 20–40s · you'll land on the draft</span>
           </motion.div>
         )}

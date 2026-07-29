@@ -51,7 +51,7 @@ export function QuizPanel({ moduleId }: { moduleId: number }) {
         >
           <div className="card-pad spread" style={{ alignItems: "flex-start" }}>
             <div>
-              <div className="small muted" style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>Module result</div>
+              <div className="eyebrow">Module result</div>
               <div className="stat-label">{result.correct} of {result.total} correct · pass mark {result.pass_mark}%</div>
             </div>
             <ScoreRing score={result.score_pct} size={110} />
@@ -124,7 +124,7 @@ export function QuizPanel({ moduleId }: { moduleId: number }) {
     <div>
       <div className="spread mb" style={{ alignItems: "flex-end" }}>
         <div>
-          <div className="small muted" style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>Question {idx + 1} of {quiz.questions.length}</div>
+          <div className="eyebrow">Question {idx + 1} of {quiz.questions.length}</div>
           <div className="small" style={{ color: "var(--text-muted)" }}>Auto-graded · pass mark {quiz.pass_mark}%</div>
         </div>
         <DifficultyBadge level={qq.difficulty} />

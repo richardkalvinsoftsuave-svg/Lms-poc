@@ -131,31 +131,43 @@ export default function CourseView() {
 
   return (
     <Layout title={course.title}>
-      <div className="spread mb" style={{ alignItems: "flex-start" }}>
-        <div style={{ minWidth: 0 }}>
-          <div className="row"><h2 style={{ margin: 0 }}>{course.title}</h2></div>
-          <p className="muted" style={{ margin: "4px 0 0", maxWidth: "72ch" }}>{course.description}</p>
+      {/* Coursera opens a course on a full-width blue banner: title, blurb and
+          the enrol/progress control sitting on the same field. */}
+      <div className="hero spread wrap" style={{ alignItems: "flex-start", gap: 24 }}>
+        <div style={{ minWidth: 0, position: "relative", zIndex: 1 }}>
+          <div className="eyebrow" style={{ color: "rgba(255,255,255,0.75)", marginBottom: 8 }}>Course</div>
+          <h2 style={{ margin: 0, maxWidth: "22ch" }}>{course.title}</h2>
+          <p style={{ margin: "10px 0 0", maxWidth: "68ch" }}>{course.description}</p>
+          <div className="row mt" style={{ gap: 16, fontSize: "var(--text-sm)", color: "rgba(255,255,255,0.86)" }}>
+            <span className="tabular">{course.modules.length} modules</span>
+            <span style={{ opacity: 0.5 }}>·</span>
+            <span className="tabular">{totalLessons} lessons</span>
+          </div>
         </div>
         {!enrolled ? (
-          <Button variant="primary" loading={enrolling} loadingText="Enrolling…" onClick={enrol}>
-            Enrol to start
-          </Button>
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <Button variant="primary" loading={enrolling} loadingText="Enrolling…" onClick={enrol}>
+              Enrol to start
+            </Button>
+          </div>
         ) : (
-          <div className="row" style={{ gap: 12 }}>
+          <div className="row" style={{ gap: 14, position: "relative", zIndex: 1 }}>
             <div style={{ textAlign: "right" }}>
-              <div className="small muted" style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>Course progress</div>
-              <div className="small" style={{ color: "var(--text-muted)" }}>
+              <div className="eyebrow" style={{ color: "rgba(255,255,255,0.75)" }}>Course progress</div>
+              <div className="small tabular" style={{ color: "#fff", marginTop: 4 }}>
                 {completed.size} of {totalLessons} lessons done
               </div>
             </div>
-            <ProgressRing pct={progress} size={52} stroke={5} />
+            <div style={{ background: "#fff", borderRadius: "50%", padding: 6 }}>
+              <ProgressRing pct={progress} size={56} stroke={5} />
+            </div>
           </div>
         )}
       </div>
 
       <StepIndicator steps={STEPS} current={tab} onChange={(id) => setTab(id as Tab)} />
 
-      <div className="grid mt course-layout" style={{ gridTemplateColumns: "280px 1fr 340px", alignItems: "start" }}>
+      <div className="grid mt course-layout" style={{ gridTemplateColumns: "260px minmax(0, 1fr) 320px", alignItems: "start" }}>
         {/* ── Course content tree ── */}
         <div className="card" style={{ overflow: "hidden", position: "sticky", top: 20 }}>
           <div className="card-head" style={{ padding: "12px 16px" }}>
@@ -163,8 +175,8 @@ export default function CourseView() {
               <IconTile name="layers" size="sm" tone="blue" />
               <b style={{ fontSize: "var(--text-sm)" }}>Course content</b>
             </div>
-            <span className="mono" style={{ fontSize: "var(--text-2xs)", color: "var(--text-dim)" }}>
-              {course.modules.length} MOD · {totalLessons} LESSONS
+            <span className="small dim tabular">
+              {course.modules.length} modules · {totalLessons} lessons
             </span>
           </div>
           <div className="toc">
@@ -225,7 +237,7 @@ export default function CourseView() {
           <div className="card" style={{ minHeight: 480 }}>
             <div className="card-head" style={{ gap: 8, justifyContent: "flex-start" }}>
               <span className="badge badge-gray" style={{ textTransform: "none" }}>Step {STEPS.findIndex((s) => s.id === tab) + 1} of {STEPS.length}</span>
-              <span className="small muted" style={{ fontFamily: "var(--font-mono)" }}>
+              <span className="small muted">
                 {tab === "lesson" && activeLesson?.title}
                 {tab === "3d" && (activeLesson?.model3d_id ? "Interactive 3D model" : "No model for this lesson")}
                 {tab === "quiz" && "Knowledge check"}
@@ -316,9 +328,7 @@ export default function CourseView() {
                   <IconTile name="book" size="sm" tone="slate" />
                   <b>Glossary</b>
                 </div>
-                <span className="mono" style={{ fontSize: "var(--text-2xs)", color: "var(--text-dim)" }}>
-                  {course.glossary.length} TERMS
-                </span>
+                <span className="small dim tabular">{course.glossary.length} terms</span>
               </div>
               <div className="card-pad" style={{ display: "grid", gap: 10 }}>
                 {course.glossary.map((g) => (

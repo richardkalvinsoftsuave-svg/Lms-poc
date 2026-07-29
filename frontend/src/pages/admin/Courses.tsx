@@ -77,6 +77,10 @@ export default function Courses() {
 
   return (
     <Layout title="Courses & Review">
+      <div className="page-head">
+        <h1 className="page-title">Courses &amp; review</h1>
+        <p className="page-sub">Review AI-drafted courses before they go live, and manage what learners already see.</p>
+      </div>
       <div className="card mb">
         <div className="card-head">
           <div className="row">

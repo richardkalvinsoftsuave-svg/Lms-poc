@@ -7,9 +7,41 @@ import { Citations, SlideOver, Spinner } from "./ui";
 import { IconTile } from "./icons";
 
 type Preset = "front" | "side" | "top" | "iso";
-const PRESET_POS: Record<Preset, [number, number, number]> = {
-  front: [0, 0.4, 3.2], side: [3.2, 0.4, 0], top: [0, 3.4, 0.001], iso: [2.5, 1.8, 2.5],
+type Vec3 = [number, number, number];
+
+// Each asset was authored with its own idea of "forward", so a single fixed set
+// of camera positions cannot be right for all of them: the AK's muzzle is at
+// Z -0.90 (stock at +Z) and the F-14 / Rustom-2 fly along +X. Camera presets are
+// therefore derived from the model's forward axis instead of hardcoded, which is
+// why "front" used to show the rifle's stock and the aircraft's flank.
+// Source of truth for these axes: app/components/models3d/seed.py.
+const MODEL_FORWARD: Record<string, Vec3> = {
+  "rifle-trainer": [0, 0, -1],     // muzzle at -Z
+  "fighter-aircraft": [1, 0, 0],   // nose / radome at +X
+  "uav-rustom": [1, 0, 0],         // nose at +X, V-tail at -X
 };
+const DEFAULT_FORWARD: Vec3 = [0, 0, 1]; // tank, carrier, patrol boat, generator…
+
+/** Preset camera positions in world space for a given forward axis. Distances
+ *  and heights match the original +Z-forward values exactly, so nothing changes
+ *  for the models that were already correct. */
+function presetsFor(modelKey: string): Record<Preset, Vec3> {
+  const f = new THREE.Vector3(...(MODEL_FORWARD[modelKey] || DEFAULT_FORWARD)).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  // right-hand basis; for f = +Z this yields +X, reproducing the old side view
+  const r = new THREE.Vector3().crossVectors(up, f).normalize();
+  const at = (fwd: number, right: number, height: number): Vec3 => [
+    f.x * fwd + r.x * right,
+    f.y * fwd + r.y * right + height,
+    f.z * fwd + r.z * right,
+  ];
+  return {
+    front: at(3.2, 0, 0.4),
+    side: at(0, 3.2, 0.4),
+    top: [0, 3.4, 0.001],
+    iso: at(2.5, 2.5, 1.8),
+  };
+}
 
 // Draco is disabled deliberately: drei defaults its decoder to
 // https://www.gstatic.com/draco/... which would break the local-only asset
@@ -41,7 +73,7 @@ function PlaceholderModel() {
   return (
     <group>
       <mesh><boxGeometry args={[1.2, 0.8, 1.2]} /><meshStandardMaterial color="#94A3B8" metalness={0.3} roughness={0.5} /></mesh>
-      <mesh position={[0, 0.6, 0]}><cylinderGeometry args={[0.25, 0.25, 0.5, 24]} /><meshStandardMaterial color="#2563EB" /></mesh>
+      <mesh position={[0, 0.6, 0]}><cylinderGeometry args={[0.25, 0.25, 0.5, 24]} /><meshStandardMaterial color="#0056D2" /></mesh>
     </group>
   );
 }
@@ -52,7 +84,7 @@ class ModelBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? <PlaceholderModel /> : this.props.children; }
 }
 
-function CameraRig({ preset, focus }: { preset: Preset; focus: [number, number, number] | null }) {
+function CameraRig({ preset, focus, presets }: { preset: Preset; focus: Vec3 | null; presets: Record<Preset, Vec3> }) {
   const { camera, controls } = useThree() as any;
   const targetPos = useMemo(() => new THREE.Vector3(), []);
   const targetLook = useMemo(() => new THREE.Vector3(), []);
@@ -65,10 +97,10 @@ function CameraRig({ preset, focus }: { preset: Preset; focus: [number, number, 
       targetPos.set(focus[0] + 1.4, focus[1] + 1.0, focus[2] + 1.4);
     } else {
       targetLook.set(0, 0, 0);
-      targetPos.set(...PRESET_POS[preset]);
+      targetPos.set(...presets[preset]);
     }
     moving.current = true;
-  }, [preset, focus, targetPos, targetLook, controls]);
+  }, [preset, focus, presets, targetPos, targetLook, controls]);
 
   // Any drag / zoom / pan cancels the in-flight move so the learner keeps
   // free control of the camera instead of being pulled back to the preset.
@@ -114,7 +146,7 @@ function HotspotMarker({ h, active, onClick }: { h: Hotspot; active: boolean; on
         onPointerOut={() => setHover(false)}
       >
         <sphereGeometry args={[0.04, 16, 16]} />
-        <meshStandardMaterial color={active ? "#2563EB" : "#3B82F6"} emissive={active ? "#2563EB" : "#000000"} emissiveIntensity={active ? 0.4 : 0} transparent opacity={0.85} />
+        <meshStandardMaterial color={active ? "#0056D2" : "#0F6CF6"} emissive={active ? "#0056D2" : "#000000"} emissiveIntensity={active ? 0.4 : 0} transparent opacity={0.85} />
       </mesh>
       {/* No distanceFactor: pins keep a constant screen size instead of
           ballooning over the model as the camera moves closer. */}
@@ -179,6 +211,7 @@ export function ModelViewer({ viewer, courseId }: { viewer: ViewerPayload; cours
   function stopAutoRotate() { tookControl.current = true; setAutoRotate(false); }
   const glbUrl = viewer.glb_uri.replace(/^local:\/\//, "/media/").replace(/^s3:\/\/[^/]+\//, "/media/");
   const has3D = webglAvailable();
+  const presets = useMemo(() => presetsFor(viewer.model_key), [viewer.model_key]);
 
   // Bumped on every select/close so a response that lands after the learner
   // closed the panel (or picked another component) is discarded instead of
@@ -218,7 +251,7 @@ export function ModelViewer({ viewer, courseId }: { viewer: ViewerPayload; cours
     <div>
       <div className="viewer-panel">
         <PresetToolbar preset={preset} active={!!active} onChange={(p) => { setPreset(p); closePanel(); if (!tookControl.current) setAutoRotate(true); }} />
-        <Canvas camera={{ position: PRESET_POS.iso, fov: 45 }}>
+        <Canvas camera={{ position: presets.iso, fov: 45 }}>
           <ambientLight intensity={0.85} />
           <directionalLight position={[5, 8, 5]} intensity={1.0} castShadow />
           <directionalLight position={[-4, 3, -4]} intensity={0.4} color="#BFDBFE" />
@@ -232,7 +265,7 @@ export function ModelViewer({ viewer, courseId }: { viewer: ViewerPayload; cours
             ))}
           </Suspense>
           <OrbitControls makeDefault enablePan enableZoom enableRotate autoRotate={autoRotate} autoRotateSpeed={0.8} onStart={stopAutoRotate} />
-          <CameraRig preset={preset} focus={active ? (active.position as [number, number, number]) : null} />
+          <CameraRig preset={preset} presets={presets} focus={active ? (active.position as Vec3) : null} />
         </Canvas>
       </div>
 

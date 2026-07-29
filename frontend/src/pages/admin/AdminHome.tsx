@@ -63,6 +63,10 @@ export default function AdminHome() {
 
   return (
     <Layout title="Administration overview">
+      <div className="page-head">
+        <h1 className="page-title">Administration overview</h1>
+        <p className="page-sub">Materials, drafts, published courses and enrolments at a glance.</p>
+      </div>
       <div className="grid grid-4 mb">
         <Stat ico="document" val={docs.length} label="Uploaded documents" tone="blue" />
         <Stat ico="course" val={drafts.length} label="Draft courses to review" tone="amber" />

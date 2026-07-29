@@ -9,7 +9,7 @@ import { Fragment, ReactNode } from "react";
 
 type Block =
   | { kind: "heading"; level: 2 | 3; text: string }
-  | { kind: "para"; text: string; lead?: boolean }
+  | { kind: "para"; text: string }
   | { kind: "bullets"; items: string[]; ordered?: boolean };
 
 const HEADING_RE = /^(#{1,4})\s+(.*)$/;
@@ -21,10 +21,46 @@ function isLabelHeading(line: string) {
   return line.length <= 80 && /:$/.test(line.trim()) && !/[.!?]/.test(line.slice(0, -1));
 }
 
+/* Generated bodies often arrive as one unbroken block of prose. Reading a wall
+   of 500 words is the complaint; splitting it on sentence boundaries into
+   paragraph-sized runs costs nothing and loses no content. */
+const MAX_PARA_CHARS = 340;
+/* Deliberately lookbehind-free — Safari < 16.4 throws on those at parse time. */
+const SENTENCE_RE = /[^.!?]+(?:[.!?]+["')\]]*|$)/g;
+
+function splitSentences(text: string): string[] {
+  return (text.match(SENTENCE_RE) ?? [text]).map((s) => s.trim()).filter(Boolean);
+}
+
+/** Group a long run of prose into ~2-4 sentence paragraphs. */
+function paragraphize(text: string): string[] {
+  if (text.length <= MAX_PARA_CHARS) return [text];
+  const sentences = splitSentences(text);
+  if (sentences.length < 2) return [text];
+
+  const out: string[] = [];
+  let buf: string[] = [];
+  let len = 0;
+  for (const s of sentences) {
+    buf.push(s);
+    len += s.length + 1;
+    if (len >= MAX_PARA_CHARS && buf.length >= 2) {
+      out.push(buf.join(" "));
+      buf = [];
+      len = 0;
+    }
+  }
+  if (buf.length) {
+    // Never leave a single orphan sentence hanging as its own paragraph.
+    if (buf.length === 1 && out.length) out[out.length - 1] += ` ${buf[0]}`;
+    else out.push(buf.join(" "));
+  }
+  return out;
+}
+
 export function parseBlocks(body: string): Block[] {
   const blocks: Block[] = [];
   const chunks = body.replace(/\r\n/g, "\n").split(/\n{2,}/);
-  let firstPara = true;
 
   for (const chunk of chunks) {
     const lines = chunk.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
@@ -33,8 +69,9 @@ export function parseBlocks(body: string): Block[] {
     let buffer: string[] = [];
     const flush = () => {
       if (!buffer.length) return;
-      blocks.push({ kind: "para", text: buffer.join(" "), lead: firstPara });
-      firstPara = false;
+      for (const para of paragraphize(buffer.join(" "))) {
+        blocks.push({ kind: "para", text: para });
+      }
       buffer = [];
     };
 
@@ -103,7 +140,7 @@ export function LessonBody({ body }: { body: string }) {
             ? <ol key={i} className="prose-list">{items}</ol>
             : <ul key={i} className="prose-list">{items}</ul>;
         }
-        return <p key={i} className={b.lead ? "prose-lead" : undefined}>{inline(b.text)}</p>;
+        return <p key={i}>{inline(b.text)}</p>;
       })}
     </div>
   );

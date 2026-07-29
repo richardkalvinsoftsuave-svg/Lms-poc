@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Layout } from "../../components/Layout";
 import { api, Enrolment } from "../../api/client";
-import { ProgressRing, StatusBadge, Empty, Spinner } from "../../components/ui";
+import { Progress, StatusBadge, Empty, Spinner } from "../../components/ui";
 import { IconTile } from "../../components/icons";
 
 export default function MyLearning() {
@@ -17,6 +17,10 @@ export default function MyLearning() {
 
   return (
     <Layout title="My learning">
+      <div className="page-head">
+        <h1 className="page-title">My learning</h1>
+        <p className="page-sub">Pick up where you left off. Progress and time spent are tracked per course.</p>
+      </div>
       {items.length === 0 ? (
         <div className="card"><Empty icon={<IconTile name="learning" size="lg" tone="slate" />} title="You're not enrolled in any courses"
           hint="Browse the catalog and enrol to get started." /></div>
@@ -26,36 +30,37 @@ export default function MyLearning() {
             <motion.div
               key={e.course_id}
               className="card"
-              initial={{ opacity: 0, y: 10 }}
+              style={{ overflow: "hidden" }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.06 }}
+              transition={{ duration: 0.35, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
             >
+              <div className="card-media">
+                <span className="card-media-label">{e.subject_title}</span>
+              </div>
               <div className="card-pad">
-                <div className="spread mb">
-                  <span className="badge badge-blue">{e.subject_title}</span>
+                <div className="spread mb" style={{ alignItems: "flex-start", marginBottom: 12 }}>
+                  <h4 style={{ margin: 0 }}>{e.course_title}</h4>
                   <StatusBadge status={e.status} />
                 </div>
-                <h4 style={{ margin: "0 0 12px" }}>{e.course_title}</h4>
-                <div className="spread" style={{ alignItems: "flex-start" }}>
-                  <div style={{ flex: 1 }}>
-                    <div className="spread small mb">
-                      <span className="muted mono">PROGRESS</span>
-                      <span className="mono" style={{ color: "var(--text-muted)" }}>{Math.round((e.time_spent_seconds || 0) / 60)} min</span>
-                    </div>
-                    <div className="row">
-                      <div style={{ flex: 1 }}><ProgressRing pct={e.progress_pct} size={48} stroke={4} /></div>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 130 }}>
-                    <button className="btn btn-primary btn-sm btn-block" onClick={() => nav(`/courses/${e.course_id}`)}>
-                      {e.progress_pct === 0 ? "Start" : e.status === "completed" ? "Review" : "Resume →"}
+
+                {/* Coursera reports progress as a full-width bar with a plain
+                    "x% complete" caption, not a dial. */}
+                <Progress pct={e.progress_pct} />
+                <div className="spread small muted" style={{ marginTop: 8 }}>
+                  <span className="tabular">{Math.round(e.progress_pct)}% complete</span>
+                  <span className="tabular">{Math.round((e.time_spent_seconds || 0) / 60)} min spent</span>
+                </div>
+
+                <div className="row mt" style={{ gap: 8 }}>
+                  <button className="btn btn-primary btn-sm" onClick={() => nav(`/courses/${e.course_id}`)}>
+                    {e.progress_pct === 0 ? "Start course" : e.status === "completed" ? "Review course" : "Resume →"}
+                  </button>
+                  {e.status === "completed" && (
+                    <button className="btn btn-ghost btn-sm" onClick={() => nav("/certificates")}>
+                      View certificate
                     </button>
-                    {e.status === "completed" && (
-                      <button className="btn btn-gold btn-sm btn-block" onClick={() => nav("/certificates")}>
-                        <span className="row"><IconTile name="certificates" size="sm" tone="slate" /> Certificate</span>
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             </motion.div>

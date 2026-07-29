@@ -63,11 +63,18 @@ export default function Catalog() {
           hint="An administrator needs to upload material, generate a course, and publish it." /></div>
       ) : (
         <>
+          <div className="page-head">
+            <h1 className="page-title">Explore courses</h1>
+            <p className="page-sub">
+              Browse every published course. Enrol to track your progress, take the quizzes and earn a certificate.
+            </p>
+          </div>
+
           <div className="spread mb-lg wrap">
             <div className="row">
               <IconTile name="book" size="sm" tone="blue" />
               <h3 style={{ margin: 0 }}>All courses</h3>
-              <span className="badge badge-gray mono">{visible.length} course(s)</span>
+              <span className="badge badge-gray tabular">{visible.length} course(s)</span>
             </div>
             {groups.length > 1 && (
               <div className="row wrap">
@@ -86,21 +93,25 @@ export default function Catalog() {
               <motion.div
                 key={c.id}
                 className="card card-hoverable"
-                style={{ display: "flex", flexDirection: "column" }}
-                initial={{ opacity: 0, y: 10 }}
+                style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: Math.min(ci, 7) * 0.05 }}
+                transition={{ duration: 0.35, delay: Math.min(ci, 7) * 0.06, ease: [0.22, 1, 0.36, 1] }}
               >
+                {/* Coursera leads each card with an image band carrying the provider —
+                    here the subject stands in for it. */}
+                <div className="card-media">
+                  <span className="card-media-label">{c.subject_title}</span>
+                </div>
                 {/* column + margin-top:auto on the actions keeps every Enrol button on
                     the same baseline, whatever the title/description wrap to at 4-up */}
                 <div className="card-pad" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-                  <div className="spread mb">
-                    <span className="badge badge-blue clamp-2">{c.subject_title}</span>
-                    {enrolled.has(c.id) && <span className="badge badge-green">Enrolled</span>}
-                  </div>
-                  <h4 className="clamp-2" style={{ margin: "6px 0" }}>{c.title}</h4>
-                  <p className="small muted clamp-3" style={{ minHeight: 54, margin: 0 }}>{c.description}</p>
-                  <div className="row" style={{ marginTop: "auto", paddingTop: 14 }}>
+                  {enrolled.has(c.id) && (
+                    <div className="mb" style={{ marginBottom: 8 }}><span className="badge badge-green">Enrolled</span></div>
+                  )}
+                  <h4 className="clamp-2" style={{ margin: "0 0 8px" }}>{c.title}</h4>
+                  <p className="small muted clamp-3" style={{ minHeight: 60, margin: 0 }}>{c.description}</p>
+                  <div className="row" style={{ marginTop: "auto", paddingTop: 16 }}>
                     {enrolled.has(c.id) ? (
                       <Button variant="success" size="sm" block onClick={() => nav(`/courses/${c.id}`)}>Continue →</Button>
                     ) : (

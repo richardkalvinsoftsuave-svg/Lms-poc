@@ -8,11 +8,13 @@ interface Turn { q: string; res: ChatResponse; }
 
 function CitationChip({ c, idx }: { c: any; idx: number }) {
   const [open, setOpen] = useState(false);
+  // The chip truncates a long ref, so keep the full text reachable on hover.
+  const ref = `${c.doc}${c.section ? ` · §${c.section}` : ""}${c.page ? ` · p${c.page}` : ""}`;
   return (
     <span className="citation-chip-wrap">
-      <button className="citation-chip" onClick={() => setOpen((v) => !v)} type="button">
+      <button className="citation-chip" onClick={() => setOpen((v) => !v)} type="button" title={ref}>
         <span className="citation-idx">[{idx + 1}]</span>
-        <span className="citation-ref">{c.doc}{c.section ? ` · §${c.section}` : ""}{c.page ? ` · p${c.page}` : ""}</span>
+        <span className="citation-ref">{ref}</span>
       </button>
       <AnimatePresence>
         {open && (
@@ -80,13 +82,17 @@ export function Chatbot({ courseId, lessonId }: { courseId: number; lessonId: nu
         {turns.length === 0 && !pending && (
           <div className="chatbot-empty">
             <div className="big"><IconTile name="chat" size="lg" tone="blue" /></div>
-            <p className="muted small">Ask anything about this course. Answers are grounded in the source material and cited — the tutor says "not covered" rather than guessing.</p>
+            <div className="chatbot-empty-title">Ask about this course</div>
+            <p className="muted small">
+              Answers are grounded in the source material and cited — the tutor says
+              “not covered” rather than guessing.
+            </p>
           </div>
         )}
         {turns.map((t, i) => (
           <div key={i} className="chatbot-turn">
             <div className="chatbot-user">
-              <span className="chatbot-avatar user">YOU</span>
+              <span className="chatbot-avatar user">You</span>
               <motion.div
                 className="chatbot-bubble user-bubble"
                 initial={{ opacity: 0, y: 6 }}
@@ -123,7 +129,7 @@ export function Chatbot({ courseId, lessonId }: { courseId: number; lessonId: nu
         {pending && (
           <div className="chatbot-turn">
             <div className="chatbot-user">
-              <span className="chatbot-avatar user">YOU</span>
+              <span className="chatbot-avatar user">You</span>
               <div className="chatbot-bubble user-bubble">{pending}</div>
             </div>
             <div className="chatbot-assistant">

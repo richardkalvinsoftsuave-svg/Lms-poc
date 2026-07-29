@@ -56,6 +56,10 @@ export default function Audit() {
 
   return (
     <Layout title="Audit log">
+      <div className="page-head">
+        <h1 className="page-title">Audit log</h1>
+        <p className="page-sub">Every publish, enrolment, quiz submission and grounded chat answer, in order.</p>
+      </div>
       <div className="card">
         <div className="card-head">
           <div className="row">

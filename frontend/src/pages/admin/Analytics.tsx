@@ -13,11 +13,11 @@ function MiniBar({ value, color = "var(--accent)", label, sub }: { value: number
     <div className="mb">
       <div className="spread small mb">
         <span style={{ fontWeight: 500 }}>{label}</span>
-        <span className="mono" style={{ color: "var(--text-muted)" }}>{value}%</span>
+        <span className="tabular" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{value}%</span>
       </div>
-      <div className="progress" style={{ height: 10, background: "var(--base-700)" }}>
+      <div className="progress" style={{ height: 10 }}>
         <motion.span
-          style={{ background: color, boxShadow: `0 0 10px ${color}` }}
+          style={{ background: color }}
           initial={{ width: 0 }}
           animate={{ width: `${value}%` }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] as const }}
@@ -66,6 +66,10 @@ export default function Analytics() {
 
   return (
     <Layout title="Analytics">
+      <div className="page-head">
+        <h1 className="page-title">Analytics</h1>
+        <p className="page-sub">Cohort progress, subject mastery and the modules learners struggle with most.</p>
+      </div>
       <div className="grid grid-4 mb">
         <motion.div className="card stat" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
           <div className="stat-val">{stats.courses}</div>
@@ -126,7 +130,7 @@ export default function Analytics() {
 
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="card">
-          <div className="card-head"><h3 style={{ margin: 0 }}>Subject mastery</h3><span className="muted small mono">avg quiz score</span></div>
+          <div className="card-head"><h3 style={{ margin: 0 }}>Subject mastery</h3><span className="muted small">avg quiz score</span></div>
           {mastery.length === 0 ? <Empty icon={<IconTile name="award" size="lg" tone="slate" />} title="No quiz attempts yet" /> : (
             <div className="card-pad">
               {mastery.map((m) => (
@@ -143,7 +147,7 @@ export default function Analytics() {
         </div>
 
         <div className="card">
-          <div className="card-head"><h3 style={{ margin: 0 }}>Weakest topics</h3><span className="muted small mono">lowest-scoring modules</span></div>
+          <div className="card-head"><h3 style={{ margin: 0 }}>Weakest topics</h3><span className="muted small">lowest-scoring modules</span></div>
           {weakest.length === 0 ? <Empty icon={<IconTile name="chart" size="lg" tone="slate" />} title="No quiz attempts yet" /> : (
             <table>
               <thead><tr><th>Module</th><th>Course</th><th>Avg score</th></tr></thead>

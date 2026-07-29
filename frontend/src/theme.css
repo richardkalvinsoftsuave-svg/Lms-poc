@@ -1,66 +1,75 @@
-/* ── Defense AI LMS — light command-center design tokens ────────────────────── */
+/* ── Defense AI LMS — Coursera-grade design tokens ───────────────────────────
+   Every token name from the previous theme survives, so existing inline styles
+   and class names keep working; only their *values* move to the Coursera
+   language: white surfaces, one confident blue, quiet borders, humanist type. */
 
 :root {
   color-scheme: light;
 
-  /* ── Base palette (cool light gray with subtle blue tint) ── */
-  --base-1000: #F8FAFC;
-  --base-950:  #F1F5F9;
-  --base-900:  #E2E8F0;
-  --base-850:  #DBEAFE;
-  --base-800:  #CBD5E1;
-  --base-700:  #94A3B8;
-  --base-600:  #64748B;
-  --base-500:  #475569;
-  --base-400:  #334155;
-  --base-300:  #1E293B;
-  --base-200:  #0F172A;
-  --base-100:  #020617;
+  /* ── Neutrals (warm-cool gray ramp, Coursera-like) ── */
+  --base-1000: #FFFFFF;
+  --base-950:  #F7F9FA;
+  --base-900:  #EFF1F3;
+  --base-850:  #E7F0FD;   /* blue tint used for selected/hover surfaces */
+  --base-800:  #DCE0E5;
+  --base-700:  #B3BAC5;
+  --base-600:  #78838F;
+  --base-500:  #5B6871;
+  --base-400:  #3F4A54;
+  --base-300:  #2A3439;
+  --base-200:  #1F1F1F;
+  --base-100:  #12181B;
 
-  /* ── Accent: steel blue ── */
-  --accent:        #2563EB;
-  --accent-bright: #3B82F6;
-  --accent-dim:    #1D4ED8;
-  --accent-dark:   #1E3A5F;
-  --accent-glow:   rgba(37, 99, 235, 0.25);
-  --accent-rgb:    37, 99, 235;
+  /* ── Accent: Coursera blue ── */
+  --accent:        #0056D2;
+  --accent-bright: #0F6CF6;
+  --accent-dim:    #00419E;
+  --accent-dark:   #002E6D;
+  --accent-glow:   rgba(0, 86, 210, 0.18);
+  --accent-rgb:    0, 86, 210;
+  --accent-wash:   #F0F5FF;
 
-  /* ── Functional status (highly visible on light) ── */
-  --ok:       #059669;
-  --ok-soft:  rgba(5, 150, 105, 0.10);
-  --warn:     #D97706;
-  --warn-soft: rgba(217, 119, 6, 0.10);
-  --error:    #DC2626;
-  --error-soft: rgba(220, 38, 38, 0.10);
-  --info:     var(--accent);
-  --info-soft: rgba(37, 99, 235, 0.10);
+  /* ── Functional status ── */
+  --ok:        #067647;
+  --ok-soft:   rgba(6, 118, 71, 0.10);
+  --warn:      #B45309;
+  --warn-soft: rgba(180, 83, 9, 0.10);
+  --error:     #C1121F;
+  --error-soft:rgba(193, 18, 31, 0.10);
+  --info:      var(--accent);
+  --info-soft: rgba(0, 86, 210, 0.09);
 
   /* ── Surfaces & text ── */
-  --bg-root:      var(--base-1000);
-  --bg-root-gradient: radial-gradient(1200px 700px at 15% 0%, rgba(37, 99, 235, 0.06), transparent 55%),
-                      radial-gradient(900px 500px at 85% 100%, rgba(5, 150, 105, 0.03), transparent 50%);
+  --bg-root:      #FFFFFF;
+  /* Coursera pages are flat white — no ambient gradients, no grid. */
+  --bg-root-gradient: none;
   --bg-panel:     var(--base-950);
   --bg-elevated:  var(--base-900);
   --bg-input:     #FFFFFF;
-  --bg-hover:     rgba(37, 99, 235, 0.06);
-  --border:       rgba(71, 85, 105, 0.14);
-  --border-strong:rgba(71, 85, 105, 0.22);
-  --text-main:    #0F172A;
-  --text-muted:   #475569;
-  --text-dim:     #64748B;
+  --bg-hover:     var(--accent-wash);
+  --border:       #E5E7EB;
+  --border-strong:#C9CFD6;
+  --text-main:    #1F1F1F;
+  --text-muted:   #5B6871;
+  --text-dim:     #78838F;
 
-  /* ── Typography ── */
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  /* ── Typography ──
+     Source Sans is Coursera's face. --font-mono intentionally resolves to the
+     same humanist stack: the old theme used monospace for badges, labels and
+     stats, which reads "terminal", not "course platform". Genuine code uses
+     --font-code. */
+  --font-sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-sans);
+  --font-code: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
 
-  --text-2xs: 10px;
-  --text-xs:  11px;
-  --text-sm:  13px;
-  --text-base:14px;
-  --text-md:  16px;
-  --text-lg:  20px;
-  --text-xl:  26px;
-  --text-2xl: 32px;
+  --text-2xs: 11px;
+  --text-xs:  12px;
+  --text-sm:  14px;
+  --text-base:15px;
+  --text-md:  18px;
+  --text-lg:  22px;
+  --text-xl:  28px;
+  --text-2xl: 38px;
 
   /* ── Spacing ── */
   --space-1: 4px;
@@ -72,30 +81,31 @@
   --space-8: 32px;
   --space-10:40px;
 
-  /* ── Radii ── */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* ── Radii (Coursera is restrained: 4px controls, 8px cards) ── */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
-  /* ── Shadows (soft blue-gray, not black) ── */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
-  --shadow-glow: 0 0 0 1px var(--accent-glow), 0 0 24px rgba(37, 99, 235, 0.10);
+  /* ── Shadows (neutral black at low alpha, never colored) ── */
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md:  0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg:  0 10px 28px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-glow:0 0 0 1px rgba(0, 86, 210, 0.20);
 
-  /* ── Motion ── */
-  --dur-fast:   150ms;
+  /* ── Motion — Coursera's transitions are short, eased-out and physical ── */
+  --dur-fast:   120ms;
   --dur-normal: 200ms;
-  --dur-slow:   300ms;
-  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out:cubic-bezier(0.45, 0, 0.55, 1);
+  --dur-slow:   320ms;
+  --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out:cubic-bezier(0.4, 0, 0.2, 1);
 
   /* ── Layout ── */
   --sidebar-width: 260px;
-  --topbar-height: 60px;
-  --content-max:   1320px;
+  --topbar-height: 64px;
+  --subnav-height: 48px;
+  --content-max:   1240px;
 
   /* ── Legacy alias tokens (keep existing inline styles working) ── */
   --navy-900: var(--base-1000);

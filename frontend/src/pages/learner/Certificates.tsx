@@ -16,6 +16,10 @@ export default function Certificates() {
 
   return (
     <Layout title="Certificates">
+      <div className="page-head">
+        <h1 className="page-title">Certificates</h1>
+        <p className="page-sub">Every course you complete issues a serial-numbered certificate you can view and print.</p>
+      </div>
       {certs.length === 0 ? (
         <div className="card"><Empty icon={<IconTile name="certificates" size="lg" tone="slate" />} title="No certificates yet"
           hint="Complete a course to earn a completion certificate." /></div>
@@ -24,13 +28,14 @@ export default function Certificates() {
           {certs.map((c, i) => (
             <motion.div
               key={c.serial}
-              className="card"
-              initial={{ opacity: 0, y: 10 }}
+              className="card card-hoverable"
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.06 }}
+              transition={{ duration: 0.35, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => setView(c)}
             >
               <div className="card-pad">
-                <div className="spread mb"><span className="badge badge-green">Completed</span><span className="muted small mono">{c.serial}</span></div>
+                <div className="spread mb"><span className="badge badge-green">Completed</span><span className="muted small tabular">{c.serial}</span></div>
                 <h4 style={{ margin: "0 0 4px" }}>{c.course_title}</h4>
                 <div className="muted small">{c.subject_title}</div>
                 <div className="spread mt" style={{ alignItems: "flex-start" }}>
@@ -57,14 +62,14 @@ function CertModal({ cert, onClose }: { cert: Certificate; onClose: () => void }
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      style={{ position: "fixed", inset: 0, background: "rgba(2,6,23,0.78)", backdropFilter: "blur(4px)", display: "grid", placeItems: "center", zIndex: 40 }}
+      style={{ position: "fixed", inset: 0, background: "rgba(31,31,31,0.72)", backdropFilter: "blur(4px)", display: "grid", placeItems: "center", zIndex: 40 }}
     >
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
-        style={{ width: 620, maxWidth: "92vw", background: "var(--bg-panel)", borderRadius: 16, padding: 10, border: "1px solid var(--border)", boxShadow: "var(--shadow-lg)" }}
+        style={{ width: 640, maxWidth: "92vw", background: "#fff", borderRadius: 12, padding: 12, border: "1px solid var(--border)", boxShadow: "var(--shadow-lg)" }}
       >
         <div style={{ border: "3px double var(--accent)", borderRadius: 12, padding: "36px 40px", textAlign: "center" }}>
           <div className="row" style={{ justifyContent: "center", marginBottom: 12 }}>
@@ -73,7 +78,7 @@ function CertModal({ cert, onClose }: { cert: Certificate; onClose: () => void }
           <div className="brand-sub" style={{ color: "var(--text-dim)" }}>Defense AI Training & Simulation Platform</div>
           <h2 style={{ marginTop: 18, color: "var(--text-main)" }}>Certificate of Completion</h2>
           <p className="muted" style={{ margin: "6px 0 18px" }}>This certifies that</p>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--accent-bright)" }}>{cert.learner_name}</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "var(--accent)", letterSpacing: "-0.02em" }}>{cert.learner_name}</div>
           <p className="muted" style={{ margin: "16px 0 4px" }}>has successfully completed</p>
           <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-main)" }}>{cert.course_title}</div>
           <div className="muted small">{cert.subject_title}</div>

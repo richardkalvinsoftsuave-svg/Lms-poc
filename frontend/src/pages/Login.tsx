@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
 import { useToast } from "../components/Toast";
@@ -53,25 +54,30 @@ export default function Login() {
             <div className="brand-sub">Training & Simulation Platform</div>
           </div>
         </div>
-        <h1 style={{ color: "var(--text-main)", fontSize: 36, maxWidth: 520, lineHeight: 1.15 }}>
+        <h1 style={{ fontSize: 44, maxWidth: 560, lineHeight: 1.1, letterSpacing: "-0.03em" }}>
           Turn manuals into trackable, interactive courses.
         </h1>
-        <p style={{ color: "var(--text-muted)", maxWidth: 480, fontSize: 16 }}>
+        <p style={{ maxWidth: 500, fontSize: 17, lineHeight: 1.6 }}>
           Upload source material and the platform auto-generates subjects, courses and quizzes.
           Learners study self-paced with an in-lesson AI doubt-clearing tutor and interactive 3D
           equipment — all grounded in the source, with citations.
         </p>
         <div className="pill-row mt-lg">
           {["AI course generation", "Grounded chatbot", "Interactive 3D", "Progress & analytics", "Air-gap ready"].map((f) => (
-            <span key={f} className="badge" style={{ background: "rgba(74, 139, 223, 0.14)", color: "var(--accent-bright)", borderColor: "rgba(74, 139, 223, 0.22)" }}>{f}</span>
+            <span key={f} className="badge">{f}</span>
           ))}
         </div>
       </div>
 
       <div className="auth-form">
-        <div className="auth-card">
-          <div className="row" style={{ marginBottom: 8 }}>
-            <IconTile name="shield" size="md" tone="slate" />
+        <motion.div
+          className="auth-card"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="row" style={{ marginBottom: 12 }}>
+            <IconTile name="shield" size="md" />
           </div>
           <h2 style={{ marginBottom: 6 }}>{mode === "login" ? "Sign in" : "Create account"}</h2>
           <p className="muted small mb">{mode === "login" ? "Access your training dashboard." : "Register as a learner."}</p>
@@ -123,7 +129,7 @@ export default function Login() {
               (Register the learner once if it doesn't exist yet.)
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

@@ -39,7 +39,7 @@ export function ProgressRing({ pct, size = 56, stroke = 5 }: { pct: number; size
       <text
         x="50%" y="50%" dy=".35em" textAnchor="middle"
         transform={`rotate(90, ${size / 2}, ${size / 2})`}
-        style={{ fill: "var(--text-main)", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+        style={{ fill: "var(--text-main)", fontSize: 13, fontWeight: 700, fontFamily: "var(--font-sans)", fontVariantNumeric: "tabular-nums" }}
       >
         {Math.round(pct)}%
       </text>
@@ -69,7 +69,7 @@ export function Citations({ items }: { items: any[] }) {
   if (!items?.length) return null;
   return (
     <div className="small muted mt">
-      <b style={{ color: "var(--text-dim)", fontFamily: "var(--font-mono)", textTransform: "uppercase", fontSize: "var(--text-xs)" }}>Sources</b>
+      <b className="eyebrow">Sources</b>
       <div className="pill-row mt">
         {items.map((c, i) => (
           <span key={i} className="badge badge-gray">
@@ -187,8 +187,8 @@ export function ScoreRing({ score, size = 120 }: { score: number; size?: number 
           transition={{ delay: 0.3, duration: 0.3 }}
           style={{ textAlign: "center" }}
         >
-          <div style={{ fontSize: size * 0.32, fontWeight: 700, fontFamily: "var(--font-mono)", lineHeight: 1 }}>{Math.round(score)}%</div>
-          <div style={{ fontSize: size * 0.13, color: "var(--text-muted)", fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>Score</div>
+          <div style={{ fontSize: size * 0.32, fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{Math.round(score)}%</div>
+          <div className="eyebrow" style={{ fontSize: size * 0.12 }}>Score</div>
         </motion.div>
       </div>
     </div>

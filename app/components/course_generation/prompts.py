@@ -46,17 +46,34 @@ LESSON BODY RULES — these matter more than anything else here:
 - The lesson body is the ONLY text later indexed for retrieval. Any part, component,
   assembly or term that is NOT written out in a lesson body becomes unanswerable for
   the learner. Do not summarise it away.
-- Write 150-300 words per lesson of substantive teaching text, not an abstract. Never
+- Write 350-700 words per lesson of substantive teaching text, not an abstract. Never
   write a lesson body that merely announces what the lesson "covers" or what trainees
   "will learn" — write the teaching content itself.
 - Name EVERY component, part, assembly or term the material teaches for that lesson,
-  and for each one state, in its own sentence, what it is and what it does. Use the
-  material's exact wording for a component's name (keep punctuation and brackets, e.g.
-  "Gas tube / handguard", "Main gun (forward)").
+  and give each one 2-4 sentences of its own: what it is, how it works, and what it
+  demands in service (checks, common faults, safety). Use the material's exact wording
+  for a component's name (keep punctuation and brackets, e.g. "Gas tube / handguard",
+  "Main gun (forward)").
+- Where the material gives per-component detail under its own headings, fold that
+  detail into the lesson body for every component. A learner selecting one component
+  should get several sentences about it, so a body that names a component without
+  explaining it is a failure.
 - If a segment contains a passage explicitly presented as the lesson body, overview or
   description for that topic, reproduce it substantially in full rather than condensing
   it, then extend it with the supporting detail the material gives for each component.
 - Keep every sentence faithful to the material; add no facts the segments do not state.
+
+LESSON BODY FORMATTING — the body is rendered as structured prose, so shape it:
+- Never emit the body as one unbroken block. Separate every paragraph with a blank
+  line (\\n\\n in the JSON string). Keep paragraphs to 2-4 sentences.
+- Open with a short orienting paragraph (2-3 sentences) saying what the item is and
+  what it is used for.
+- Then give each component its own section: a "## " heading holding the component's
+  exact name from the material, followed by its 2-4 sentences of teaching text.
+- Use "- " bullets only for genuine lists (checks, steps, safety points), never as a
+  substitute for the explanatory sentences a component needs.
+- Formatting is presentational only — it must not shorten the content or drop any
+  component the rules above require.
 
 GLOSSARY RULES: prefer terms a learner would click on or ask about — component names
 and domain concepts drawn from across all modules, each defined in 1-3 full sentences."""
